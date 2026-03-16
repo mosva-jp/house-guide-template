@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>House Guide - Print</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- QRコード生成ライブラリ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- 印刷用スタイルシート -->
+  <link rel="stylesheet" href="print.css">
+  <style>
+    /* 画面表示時の言語切替ボタン（印刷時は非表示） */
+    .screen-lang-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #1a2744;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      z-index: 100;
+    }
+    .screen-lang-bar button {
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      color: rgba(255,255,255,0.7);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .screen-lang-bar button.active {
+      background: #c9a84c;
+      border-color: #c9a84c;
+      color: #1a2744;
+      font-weight: 600;
+    }
+    .screen-lang-bar .print-action {
+      margin-left: 20px;
+      background: #c9a84c;
+      border: none;
+      color: #1a2744;
+      padding: 6px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    @media print {
+      .screen-lang-bar { display: none !important; }
+      body { padding-top: 0 !important; }
+    }
+    @media screen {
+      body { padding-top: 52px; max-width: 210mm; margin: 0 auto; padding-left: 15mm; padding-right: 15mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 画面用ツールバー（印刷時非表示） -->
+  <div class="screen-lang-bar no-print" id="lang-bar"></div>
+
+  <!-- ===== 印刷コンテンツ ===== -->
+  <div id="print-content"></div>
+
+  <!-- 設定ファイル & 多言語テキスト読み込み -->
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+
+  <script>
+    // 現在の表示言語
+    let currentLang = 'en';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const browserLang = navigator.language.slice(0, 2);
+      if (['ja', 'en', 'zh', 'ko'].includes(browserLang)) {
+        currentLang = browserLang;
+      }
+      buildLangBar();
+      renderPrint();
+    });
+
+    // ===== 言語バー構築 =====
+    function buildLangBar() {
+      const bar = document.getElementById('lang-bar');
+      const langs = ['ja', 'en', 'zh', 'ko'];
+      bar.innerHTML = langs.map(l =>
+        `<button class="${l === currentLang ? 'active' : ''}" onclick="switchLang('${l}')">${I18N.lang_labels[l]}</button>`
+      ).join('') + `<button class="print-action" onclick="window.print()">🖨️ PDF印刷</button>`;
+    }
+
+    function switchLang(lang) {
+      currentLang = lang;
+      buildLangBar();
+      renderPrint();
+    }
+
+    // ===== 印刷用ページをレンダリング =====
+    function renderPrint() {
+      const L = currentLang;
+      const C = PROPERTY_CONFIG;
+      const T = I18N;
+
+      // 鍵タイプ表示
+      const keyTypeKey = 'key_' + C.key_type;
+      const keyTypeLabel = T.labels[keyTypeKey] ? T.labels[keyTypeKey][L] : C.key_type;
+      const keySteps = C.key_instructions[L] || C.key_instructions.en;
+
+      // カテゴリ別スポット
+      const grouped = {};
+      C.spots.forEach(s => {
+        if (!grouped[s.category]) grouped[s.category] = [];
+        grouped[s.category].push(s);
+      });
+
+      let html = '';
+
+      // ===== ページ1: 基本情報・WiFi・ルール・チェックアウト =====
+      html += `
+        <!-- ヘッダー -->
+        <div class="print-header">
+          <div class="property-name">${C.name}</div>
+          <div class="basic-info">
+            <span>📍 ${C.address}</span>
+            <span>🕐 ${T.labels.checkin[L]} ${C.checkin_time} / ${T.labels.checkout[L]} ${C.checkout_time}</span>
+            <span>👥 ${C.max_guests}${T.labels.persons[L]}</span>
+          </div>
+        </div>
+
+        <!-- WiFi -->
+        <div class="print-section">
+          <div class="print-section-title"><span class="icon">📶</span> ${T.section_titles.wifi[L]}</div>
+          <div class="print-wifi">
+            <div class="wifi-row">
+              <div class="wifi-label">${T.labels.ssid[L]}</div>
+              <div class="wifi-value">${C.wifi_ssid}</div>
+            </div>
+            <div class="wifi-row">
+              <div class="wifi-label">${T.labels.password[L]}</div>
+              <div class="wifi-value">${C.wifi_password}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- アクセス・入館 -->
+        <div class="print-section">
+          <div class="print-section-title"><span class="icon">🚉</span> ${T.section_titles.access[L]}</div>
+          <div class="print-access-info">
+            <div class="print-access-text">
+              <div class="station">${C.nearest_station}</div>
+              <div class="walk">${T.labels.walk_minutes[L].replace('{min}', C.walk_minutes)}</div>
+              <div class="address">${C.address}</div>
+              <div style="margin-top:8px;font-size:9pt;font-weight:600;">🔑 ${T.labels.how_to_enter[L]}（${keyTypeLabel}）</div>
+              <ul class="print-step-list" style="margin-top:6px;">
+                ${keySteps.map(s => `<li>${s}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="print-qr">
+              <div id="print-qr-maps"></div>
+              <div class="print-qr-label">Google Maps</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ハウスルール -->
+        <div class="print-section">
+          <div class="print-rules">
+            <div class="print-section-title"><span class="icon">⚠️</span> ${T.section_titles.rules[L]}</div>
+            ${C.rules.map(rule => `
+              <div class="print-rule-item">
+                <span class="print-rule-icon">${rule.icon}</span>
+                <span>${T.rules[rule.key][L]}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- チェックアウト -->
+        <div class="print-section">
+          <div class="print-section-title"><span class="icon">🚪</span> ${T.section_titles.checkout[L]}</div>
+          <div class="print-checkout-time">${T.labels.checkout_time_notice[L].replace('{time}', C.checkout_time)}</div>
+          <ul class="print-checkout-list">
+            ${C.checkout_checklist.map(item => {
+              const text = T.checkout[item.key] ? T.checkout[item.key][L] : item.key;
+              return `<li><span class="print-checkbox"></span> ${text}</li>`;
+            }).join('')}
+          </ul>
+        </div>
+      `;
+
+      // ===== ページ2: 設備・近隣スポット・緊急連絡先 =====
+      html += `
+        <div class="page-break"></div>
+
+        <!-- 設備の使い方 -->
+        <div class="print-section">
+          <div class="print-section-title"><span class="icon">🏠</span> ${T.section_titles.appliances[L]}</div>
+          ${C.appliances.map(app => {
+            const name = T.appliances[app.key] ? T.appliances[app.key][L] : app.key;
+            const steps = app.instructions[L] || app.instructions.en;
+            return `
+              <div class="print-appliance no-page-break">
+                <div class="print-appliance-title">${app.icon} ${name}</div>
+                <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- 近隣スポット -->
+        <div class="print-section">
+          <div class="print-section-title"><span class="icon">📍</span> ${T.section_titles.spots[L]}</div>
+          ${Object.keys(grouped).map(cat => {
+            const catLabel = T.spot_categories[cat] ? T.spot_categories[cat][L] : cat;
+            return `
+              <div class="print-spot-category">
+                <div class="print-spot-category-title">${catLabel}</div>
+                <table class="print-spot-table">
+                  ${grouped[cat].map(spot => `
+                    <tr>
+                      <td>${spot.name}</td>
+                      <td>${T.labels.walk_unit[L].replace('{min}', spot.walk)}</td>
+                    </tr>
+                  `).join('')}
+                </table>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- 緊急連絡先 -->
+        <div class="print-section">
+          <div class="print-section-title"><span class="icon">🆘</span> ${T.section_titles.emergency[L]}</div>
+          <div class="print-emergency">
+            <div class="host-name">${C.host_name}</div>
+            <div class="contact-info">
+              <span>📞 ${C.host_phone}</span>
+              ${C.host_line ? `<span>💬 LINE</span>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;justify-content:center;margin-bottom:12px;">
+            ${C.host_line ? `
+              <div class="print-qr" style="text-align:center;">
+                <div id="print-qr-line"></div>
+                <div class="print-qr-label">LINE</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- トラブル対応 -->
+        <div class="print-section">
+          <div class="print-section-title"><span class="icon">🛠️</span> ${T.labels.trouble_title[L]}</div>
+          <div class="print-trouble-grid">
+            ${(C.troubles || []).map(t => {
+              const trouble = T.troubles[t.key];
+              if (!trouble) return '';
+              const title = trouble.title[L];
+              const steps = trouble.steps[L] || trouble.steps.en;
+              return `
+                <div class="print-trouble-item no-page-break">
+                  <div class="print-trouble-title">${t.icon} ${title}</div>
+                  <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- フッター -->
+        <div class="print-footer">
+          Powered by MOSVA — Vacation Rental Management
+        </div>
+      `;
+
+      document.getElementById('print-content').innerHTML = html;
+
+      // QRコード生成
+      setTimeout(() => {
+        const qrMaps = document.getElementById('print-qr-maps');
+        if (qrMaps) {
+          qrMaps.innerHTML = '';
+          new QRCode(qrMaps, { text: C.maps_url, width: 80, height: 80, colorDark: '#1a2744', colorLight: '#ffffff' });
+        }
+        const qrLine = document.getElementById('print-qr-line');
+        if (qrLine && C.host_line) {
+          qrLine.innerHTML = '';
+          new QRCode(qrLine, { text: C.host_line, width: 80, height: 80, colorDark: '#06c755', colorLight: '#ffffff' });
+        }
+      }, 100);
+    }
+  </script>
+
+</body>
+</html>

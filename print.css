@@ -1,0 +1,415 @@
+/* ============================================================
+   民泊ハウスガイド - 印刷用スタイルシート (print.css)
+   A4縦向き（210×297mm）に最適化
+   ============================================================ */
+
+/* --- 印刷ベース設定 --- */
+@page {
+  size: A4 portrait;
+  margin: 15mm 15mm 20mm 15mm;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+  color: #1a2744;
+  font-size: 10pt;
+  line-height: 1.5;
+  background: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* --- ナビゲーション・言語切替は非表示 --- */
+.navbar,
+.lang-switcher,
+.no-print {
+  display: none !important;
+}
+
+/* --- ページ区切り制御 --- */
+.page-break {
+  page-break-before: always;
+  break-before: page;
+}
+
+.no-page-break {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+/* --- ヘッダー（物件名＋基本情報） --- */
+.print-header {
+  background: #1a2744;
+  color: #fff;
+  padding: 18px 24px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.print-header .property-name {
+  font-size: 18pt;
+  font-weight: 700;
+  color: #c9a84c;
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+}
+
+.print-header .basic-info {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  font-size: 9pt;
+  color: rgba(255,255,255,0.85);
+}
+
+.print-header .basic-info span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* --- セクション共通 --- */
+.print-section {
+  margin-bottom: 14px;
+  page-break-inside: avoid;
+}
+
+.print-section-title {
+  font-size: 12pt;
+  font-weight: 700;
+  color: #1a2744;
+  border-bottom: 2px solid #c9a84c;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.print-section-title .icon {
+  font-size: 14pt;
+}
+
+/* --- WiFiセクション --- */
+.print-wifi {
+  background: #f8f7f4;
+  border: 1px solid #e4e3de;
+  border-radius: 6px;
+  padding: 14px 20px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.print-wifi .wifi-row {
+  margin-bottom: 8px;
+}
+
+.print-wifi .wifi-label {
+  font-size: 8pt;
+  color: #8a8880;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.print-wifi .wifi-value {
+  font-size: 16pt;
+  font-weight: 700;
+  color: #1a2744;
+  letter-spacing: 0.05em;
+  font-family: 'Inter', monospace;
+}
+
+/* --- アクセス情報 --- */
+.print-access-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.print-access-text {
+  flex: 1;
+}
+
+.print-access-text .station {
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.print-access-text .walk {
+  font-size: 9pt;
+  color: #8a8880;
+}
+
+.print-access-text .address {
+  font-size: 9pt;
+  color: #4a4842;
+  margin-top: 4px;
+}
+
+.print-qr {
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.print-qr canvas,
+.print-qr img {
+  width: 80px !important;
+  height: 80px !important;
+}
+
+.print-qr-label {
+  font-size: 7pt;
+  color: #8a8880;
+  margin-top: 2px;
+}
+
+/* --- 鍵の手順 --- */
+.print-step-list {
+  list-style: none;
+  padding: 0;
+}
+
+.print-step-list li {
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  background: #f8f7f4;
+  border-left: 3px solid #c9a84c;
+  border-radius: 4px;
+  font-size: 9pt;
+}
+
+/* --- ハウスルール --- */
+.print-rules {
+  border: 2px solid #d44040;
+  border-radius: 6px;
+  padding: 12px 16px;
+  background: #fff5f5;
+}
+
+.print-rules .print-section-title {
+  color: #d44040;
+  border-bottom-color: #f5c6c6;
+}
+
+.print-rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f5c6c6;
+  font-size: 9pt;
+}
+
+.print-rule-item:last-child {
+  border-bottom: none;
+}
+
+.print-rule-icon {
+  font-size: 12pt;
+  flex-shrink: 0;
+  width: 24px;
+  text-align: center;
+}
+
+/* --- 設備一覧 --- */
+.print-appliance {
+  margin-bottom: 12px;
+  page-break-inside: avoid;
+}
+
+.print-appliance-title {
+  font-size: 10pt;
+  font-weight: 700;
+  color: #1a2744;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.print-appliance ol {
+  padding-left: 18px;
+  font-size: 9pt;
+}
+
+.print-appliance li {
+  padding: 2px 0;
+}
+
+/* --- 近隣スポット --- */
+.print-spot-category {
+  margin-bottom: 10px;
+}
+
+.print-spot-category-title {
+  font-size: 10pt;
+  font-weight: 700;
+  color: #1a2744;
+  margin-bottom: 4px;
+}
+
+.print-spot-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.5pt;
+}
+
+.print-spot-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid #e4e3de;
+}
+
+.print-spot-table td:first-child {
+  font-weight: 500;
+}
+
+.print-spot-table td:last-child {
+  text-align: right;
+  color: #8a8880;
+  white-space: nowrap;
+}
+
+/* --- チェックアウト --- */
+.print-checkout-time {
+  background: #1a2744;
+  color: #c9a84c;
+  text-align: center;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 12pt;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.print-checkout-list {
+  list-style: none;
+  padding: 0;
+}
+
+.print-checkout-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e4e3de;
+  font-size: 9pt;
+}
+
+.print-checkout-list li:last-child {
+  border-bottom: none;
+}
+
+.print-checkbox {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #c8c6bf;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* --- 緊急連絡先 --- */
+.print-emergency {
+  background: #f8f7f4;
+  border: 1px solid #e4e3de;
+  border-radius: 6px;
+  padding: 14px 20px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.print-emergency .host-name {
+  font-size: 11pt;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.print-emergency .contact-info {
+  font-size: 9pt;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.print-trouble-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.print-trouble-item {
+  border: 1px solid #e4e3de;
+  border-radius: 6px;
+  padding: 10px 12px;
+  page-break-inside: avoid;
+}
+
+.print-trouble-title {
+  font-size: 9pt;
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.print-trouble-item ol {
+  padding-left: 16px;
+  font-size: 8pt;
+}
+
+.print-trouble-item li {
+  padding: 2px 0;
+}
+
+/* --- フッター --- */
+.print-footer {
+  text-align: center;
+  font-size: 7pt;
+  color: #8a8880;
+  margin-top: 20px;
+  padding-top: 8px;
+  border-top: 1px solid #e4e3de;
+}
+
+/* --- @media print 追加調整 --- */
+@media print {
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .navbar,
+  .lang-switcher,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-header {
+    background: #1a2744 !important;
+    color: #fff !important;
+  }
+
+  .print-rules {
+    background: #fff5f5 !important;
+    border-color: #d44040 !important;
+  }
+
+  .print-checkout-time {
+    background: #1a2744 !important;
+    color: #c9a84c !important;
+  }
+
+  .print-qr canvas,
+  .print-qr img {
+    width: 80px !important;
+    height: 80px !important;
+  }
+}

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>House Guide</title>
+  <!-- Google Fonts：4言語対応フォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- QRコード生成ライブラリ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- スタイルシート -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== ナビゲーションバー ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <div class="navbar-brand" id="nav-brand"></div>
+      <div class="navbar-links" id="nav-links"></div>
+      <div class="lang-switcher" id="lang-switcher"></div>
+    </div>
+  </nav>
+
+  <!-- ===== メインコンテンツ ===== -->
+  <main class="main-content">
+
+    <!-- Section 1: ウェルカム -->
+    <section class="section welcome-section" id="sec-welcome">
+      <h1 class="property-name" id="property-name"></h1>
+      <p class="welcome-text" id="welcome-text"></p>
+      <div class="welcome-info-grid" id="welcome-info"></div>
+    </section>
+
+    <!-- Section 2: WiFi -->
+    <section class="section" id="sec-wifi">
+      <div class="section-header">
+        <div class="section-icon">📶</div>
+        <h2 class="section-title" id="title-wifi"></h2>
+      </div>
+      <div class="wifi-card">
+        <div class="wifi-row">
+          <div class="wifi-label" id="wifi-ssid-label"></div>
+          <div class="wifi-value" id="wifi-ssid"></div>
+        </div>
+        <div class="wifi-row">
+          <div class="wifi-label" id="wifi-pw-label"></div>
+          <div class="wifi-value" id="wifi-password"></div>
+        </div>
+        <button class="copy-btn" id="copy-wifi-btn" onclick="copyWifiPassword()">
+          <span id="copy-btn-text"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Section 3: アクセス・入館方法 -->
+    <section class="section" id="sec-access">
+      <div class="section-header">
+        <div class="section-icon">🚉</div>
+        <h2 class="section-title" id="title-access"></h2>
+      </div>
+      <div class="access-info">
+        <div>
+          <div class="station-name" id="station-name"></div>
+          <div class="walk-time" id="walk-time"></div>
+          <div style="margin-top:4px;font-size:0.85rem;color:#4a4842" id="address-text"></div>
+        </div>
+        <a class="maps-link" id="maps-link" href="#" target="_blank">
+          📍 <span id="maps-link-text"></span>
+        </a>
+      </div>
+      <div class="qr-container">
+        <div id="qr-maps"></div>
+        <div class="qr-label">Google Maps</div>
+      </div>
+      <h3 style="font-size:1rem;color:#1a2744;margin:20px 0 12px;display:flex;align-items:center;gap:8px;">
+        🔑 <span id="how-to-enter-label"></span>
+      </h3>
+      <div id="key-type-badge" class="key-type-badge"></div>
+      <ul class="step-list" id="key-steps"></ul>
+    </section>
+
+    <!-- Section 4: ハウスルール -->
+    <section class="section rules-section" id="sec-rules">
+      <div class="section-header">
+        <div class="section-icon">⚠️</div>
+        <h2 class="section-title" id="title-rules"></h2>
+      </div>
+      <div id="rules-list"></div>
+    </section>
+
+    <!-- Section 5: 設備の使い方 -->
+    <section class="section" id="sec-appliances">
+      <div class="section-header">
+        <div class="section-icon">🏠</div>
+        <h2 class="section-title" id="title-appliances"></h2>
+      </div>
+      <div id="appliances-list"></div>
+    </section>
+
+    <!-- Section 6: 近隣スポット -->
+    <section class="section" id="sec-spots">
+      <div class="section-header">
+        <div class="section-icon">📍</div>
+        <h2 class="section-title" id="title-spots"></h2>
+      </div>
+      <div id="spots-list"></div>
+    </section>
+
+    <!-- Section 7: チェックアウト -->
+    <section class="section" id="sec-checkout">
+      <div class="section-header">
+        <div class="section-icon">🚪</div>
+        <h2 class="section-title" id="title-checkout"></h2>
+      </div>
+      <div class="checkout-time-banner" id="checkout-time-banner"></div>
+      <ul class="checkout-list" id="checkout-list"></ul>
+    </section>
+
+    <!-- Section 8: 緊急連絡先 -->
+    <section class="section" id="sec-emergency">
+      <div class="section-header">
+        <div class="section-icon">🆘</div>
+        <h2 class="section-title" id="title-emergency"></h2>
+      </div>
+      <div class="emergency-contact">
+        <div class="emergency-host-name" id="emergency-host-name"></div>
+        <div class="emergency-actions" id="emergency-actions"></div>
+      </div>
+      <div class="qr-container" id="emergency-qr-area"></div>
+      <h3 style="font-size:1rem;color:#1a2744;margin:20px 0 12px;display:flex;align-items:center;gap:8px;">
+        🛠️ <span id="trouble-title"></span>
+      </h3>
+      <div id="trouble-list"></div>
+    </section>
+
+  </main>
+
+  <!-- トースト通知 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- フッター -->
+  <div class="footer">
+    Powered by MOSVA — Vacation Rental Management
+  </div>
+
+  <!-- 設定ファイル & 多言語テキスト読み込み -->
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+
+  <!-- ===== メインスクリプト ===== -->
+  <script>
+    // 現在の表示言語（デフォルト：英語）
+    let currentLang = 'en';
+
+    // ページ読み込み時に実行
+    document.addEventListener('DOMContentLoaded', () => {
+      // ブラウザの言語設定からデフォルト言語を推定
+      const browserLang = navigator.language.slice(0, 2);
+      if (['ja', 'en', 'zh', 'ko'].includes(browserLang)) {
+        currentLang = browserLang;
+      }
+      buildPage();
+    });
+
+    // ===== ページ全体を構築 =====
+    function buildPage() {
+      buildLangSwitcher();
+      buildNavLinks();
+      renderAll();
+    }
+
+    // ===== 言語切替ボタンを生成 =====
+    function buildLangSwitcher() {
+      const container = document.getElementById('lang-switcher');
+      container.innerHTML = '';
+      ['ja', 'en', 'zh', 'ko'].forEach(lang => {
+        const btn = document.createElement('button');
+        btn.className = 'lang-btn' + (lang === currentLang ? ' active' : '');
+        btn.textContent = I18N.lang_labels[lang];
+        btn.onclick = () => switchLang(lang);
+        container.appendChild(btn);
+      });
+    }
+
+    // ===== 言語切替処理 =====
+    function switchLang(lang) {
+      currentLang = lang;
+      buildLangSwitcher();
+      renderAll();
+    }
+
+    // ===== ナビゲーションリンクを生成 =====
+    function buildNavLinks() {
+      const container = document.getElementById('nav-links');
+      const sections = ['welcome','wifi','access','rules','appliances','spots','checkout','emergency'];
+      container.innerHTML = sections.map(s =>
+        `<a href="#sec-${s}" data-nav="${s}"></a>`
+      ).join('');
+    }
+
+    // ===== 全セクションをレンダリング =====
+    function renderAll() {
+      const L = currentLang;
+      const C = PROPERTY_CONFIG;
+      const T = I18N;
+
+      // ナビブランド
+      document.getElementById('nav-brand').textContent = C.name;
+
+      // ナビリンクのテキスト更新
+      document.querySelectorAll('[data-nav]').forEach(a => {
+        const key = a.dataset.nav;
+        a.textContent = T.nav[key][L];
+      });
+
+      // HTMLのlang属性を更新
+      document.documentElement.lang = L;
+
+      // --- Section 1: ウェルカム ---
+      document.getElementById('property-name').textContent = C.name;
+      document.getElementById('welcome-text').textContent = T.welcome_message[L];
+      document.getElementById('welcome-info').innerHTML = `
+        <div class="welcome-info-item">
+          <div class="info-label">${T.labels.checkin[L]}</div>
+          <div class="info-value">${C.checkin_time}</div>
+        </div>
+        <div class="welcome-info-item">
+          <div class="info-label">${T.labels.checkout[L]}</div>
+          <div class="info-value">${C.checkout_time}</div>
+        </div>
+        <div class="welcome-info-item">
+          <div class="info-label">${T.labels.max_guests[L]}</div>
+          <div class="info-value">${C.max_guests} ${T.labels.persons[L]}</div>
+        </div>
+        <div class="welcome-info-item">
+          <div class="info-label">${T.labels.floor[L]}</div>
+          <div class="info-value">${C.floor}</div>
+        </div>
+      `;
+
+      // --- Section 2: WiFi ---
+      document.getElementById('title-wifi').textContent = T.section_titles.wifi[L];
+      document.getElementById('wifi-ssid-label').textContent = T.labels.ssid[L];
+      document.getElementById('wifi-ssid').textContent = C.wifi_ssid;
+      document.getElementById('wifi-pw-label').textContent = T.labels.password[L];
+      document.getElementById('wifi-password').textContent = C.wifi_password;
+      document.getElementById('copy-btn-text').textContent = T.labels.copy[L];
+
+      // --- Section 3: アクセス ---
+      document.getElementById('title-access').textContent = T.section_titles.access[L];
+      document.getElementById('station-name').textContent = C.nearest_station;
+      document.getElementById('walk-time').textContent = T.labels.walk_minutes[L].replace('{min}', C.walk_minutes);
+      document.getElementById('address-text').textContent = C.address;
+      document.getElementById('maps-link').href = C.maps_url;
+      document.getElementById('maps-link-text').textContent = T.labels.open_maps[L];
+      document.getElementById('how-to-enter-label').textContent = T.labels.how_to_enter[L];
+
+      // 鍵タイプバッジ
+      const keyTypeKey = 'key_' + C.key_type;
+      document.getElementById('key-type-badge').textContent = T.labels[keyTypeKey] ? T.labels[keyTypeKey][L] : C.key_type;
+
+      // 鍵の手順
+      const keySteps = C.key_instructions[L] || C.key_instructions.en;
+      document.getElementById('key-steps').innerHTML = keySteps.map(s =>
+        `<li>${s}</li>`
+      ).join('');
+
+      // Google Maps QRコード
+      const qrMaps = document.getElementById('qr-maps');
+      qrMaps.innerHTML = '';
+      new QRCode(qrMaps, {
+        text: C.maps_url,
+        width: 120,
+        height: 120,
+        colorDark: '#1a2744',
+        colorLight: '#ffffff'
+      });
+
+      // --- Section 4: ハウスルール ---
+      document.getElementById('title-rules').textContent = T.section_titles.rules[L];
+      document.getElementById('rules-list').innerHTML = C.rules.map(rule => `
+        <div class="rule-item">
+          <div class="rule-icon">${rule.icon}</div>
+          <div class="rule-text">${T.rules[rule.key][L]}</div>
+        </div>
+      `).join('');
+
+      // --- Section 5: 設備 ---
+      document.getElementById('title-appliances').textContent = T.section_titles.appliances[L];
+      document.getElementById('appliances-list').innerHTML = C.appliances.map((app, i) => {
+        const name = T.appliances[app.key] ? T.appliances[app.key][L] : app.key;
+        const steps = app.instructions[L] || app.instructions.en;
+        return `
+          <div class="appliance-accordion${i === 0 ? ' open' : ''}" onclick="toggleAccordion(this)">
+            <button class="appliance-header">
+              <span class="appliance-icon">${app.icon}</span>
+              <span class="appliance-name">${name}</span>
+              <span class="accordion-arrow">▼</span>
+            </button>
+            <div class="appliance-body">
+              <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // --- Section 6: 近隣スポット ---
+      document.getElementById('title-spots').textContent = T.section_titles.spots[L];
+      // カテゴリ別にグループ化
+      const grouped = {};
+      C.spots.forEach(spot => {
+        if (!grouped[spot.category]) grouped[spot.category] = [];
+        grouped[spot.category].push(spot);
+      });
+      document.getElementById('spots-list').innerHTML = Object.keys(grouped).map(cat => {
+        const catLabel = T.spot_categories[cat] ? T.spot_categories[cat][L] : cat;
+        const items = grouped[cat].map(spot => `
+          <div class="spot-item">
+            <span class="spot-name">${spot.name}</span>
+            <span class="spot-walk">${T.labels.walk_unit[L].replace('{min}', spot.walk)}</span>
+            <a class="spot-map-link" href="${spot.maps_url}" target="_blank">📍 Map</a>
+          </div>
+        `).join('');
+        return `
+          <div class="spot-category">
+            <div class="spot-category-title">${catLabel}</div>
+            ${items}
+          </div>
+        `;
+      }).join('');
+
+      // --- Section 7: チェックアウト ---
+      document.getElementById('title-checkout').textContent = T.section_titles.checkout[L];
+      document.getElementById('checkout-time-banner').textContent =
+        T.labels.checkout_time_notice[L].replace('{time}', C.checkout_time);
+      document.getElementById('checkout-list').innerHTML = C.checkout_checklist.map(item => {
+        const text = T.checkout[item.key] ? T.checkout[item.key][L] : item.key;
+        return `
+          <li onclick="toggleCheck(this)">
+            <div class="checkout-checkbox">✓</div>
+            <span>${text}</span>
+          </li>
+        `;
+      }).join('');
+
+      // --- Section 8: 緊急連絡先 ---
+      document.getElementById('title-emergency').textContent = T.section_titles.emergency[L];
+      document.getElementById('emergency-host-name').textContent = C.host_name;
+
+      let actionsHtml = `
+        <a class="emergency-btn phone" href="tel:${C.host_phone}">
+          📞 ${T.labels.phone[L]}: ${C.host_phone}
+        </a>
+      `;
+      if (C.host_line) {
+        actionsHtml += `
+          <a class="emergency-btn line" href="${C.host_line}" target="_blank">
+            💬 ${T.labels.line[L]}
+          </a>
+        `;
+      }
+      document.getElementById('emergency-actions').innerHTML = actionsHtml;
+
+      // LINE QRコード
+      const qrArea = document.getElementById('emergency-qr-area');
+      qrArea.innerHTML = '';
+      if (C.host_line) {
+        const qrDiv = document.createElement('div');
+        qrDiv.id = 'qr-line';
+        qrArea.appendChild(qrDiv);
+        new QRCode(qrDiv, {
+          text: C.host_line,
+          width: 100,
+          height: 100,
+          colorDark: '#06c755',
+          colorLight: '#ffffff'
+        });
+        const label = document.createElement('div');
+        label.className = 'qr-label';
+        label.textContent = 'LINE';
+        qrArea.appendChild(label);
+      }
+
+      // トラブル対応
+      document.getElementById('trouble-title').textContent = T.labels.trouble_title[L];
+      document.getElementById('trouble-list').innerHTML = (C.troubles || []).map(t => {
+        const trouble = T.troubles[t.key];
+        if (!trouble) return '';
+        const title = trouble.title[L];
+        const steps = trouble.steps[L] || trouble.steps.en;
+        return `
+          <div class="trouble-item" onclick="toggleTrouble(this)">
+            <button class="trouble-header">
+              <span class="trouble-icon">${t.icon}</span>
+              <span class="trouble-title">${title}</span>
+              <span class="accordion-arrow">▼</span>
+            </button>
+            <div class="trouble-body">
+              <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ===== WiFiパスワードコピー =====
+    function copyWifiPassword() {
+      const pw = PROPERTY_CONFIG.wifi_password;
+      navigator.clipboard.writeText(pw).then(() => {
+        const btn = document.getElementById('copy-wifi-btn');
+        const textEl = document.getElementById('copy-btn-text');
+        btn.classList.add('copied');
+        textEl.textContent = I18N.labels.copied[currentLang];
+        showToast(I18N.labels.copied[currentLang]);
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          textEl.textContent = I18N.labels.copy[currentLang];
+        }, 2000);
+      });
+    }
+
+    // ===== トースト通知表示 =====
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // ===== アコーディオン開閉（設備） =====
+    function toggleAccordion(el) {
+      el.classList.toggle('open');
+    }
+
+    // ===== アコーディオン開閉（トラブル） =====
+    function toggleTrouble(el) {
+      el.classList.toggle('open');
+    }
+
+    // ===== チェックアウトリストのチェック =====
+    function toggleCheck(li) {
+      li.classList.toggle('checked');
+    }
+  </script>
+
+</body>
+</html>
